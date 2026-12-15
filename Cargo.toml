@@ -1,0 +1,11 @@
+[package]
+name = "llmcheck"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+repository = "https://github.com/CodeForgeNet/llmcheck"
+description = "Validate LLM output against a JSON Schema without modifying or repairing it."
+keywords = ["json", "json-schema", "llm", "validation", "cli"]
+
+[dependencies]
