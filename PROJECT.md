@@ -253,35 +253,35 @@ Legend: `[ ]` open, `[x]` done.
 
 ### Phase 1: Input and parse
 
-- [ ] `input.rs`: read stdin or a file with the size cap. Return a typed error on overflow.
-- [ ] `parse.rs`: parse JSON and map syntax errors to line and column.
-- [ ] Tests: empty input, UTF-8 BOM, invalid UTF-8, oversized input, deep nesting, top-level scalar.
+- [x] `input.rs`: read stdin or a file with the size cap. Return a typed error on overflow.
+- [x] `parse.rs`: parse JSON and map syntax errors to line and column.
+- [x] Tests: empty input, UTF-8 BOM, invalid UTF-8, oversized input, deep nesting, top-level scalar.
 
 ### Phase 2: Schema and validate
 
-- [ ] `schema.rs`: load and compile the schema. Reject remote `$ref` with exit 2.
-- [ ] `validate.rs`: collect all violations and sort by pointer.
-- [ ] Tests for each keyword in use: `type`, `required`, `enum`, `additionalProperties`, `items`, `pattern`.
-- [ ] Test that an invalid schema returns exit 2, not exit 1.
-- [ ] Build a corpus of at least 50 input and schema pairs under `tests/corpus/`.
+- [x] `schema.rs`: load and compile the schema. Reject remote `$ref` with exit 2.
+- [x] `validate.rs`: collect all violations and sort by pointer.
+- [x] Tests for each keyword in use: `type`, `required`, `enum`, `additionalProperties`, `items`, `pattern`.
+- [x] Test that an invalid schema returns exit 2, not exit 1.
+- [x] Build a corpus of at least 50 input and schema pairs under `tests/corpus/`.
 
 ### Phase 3: CLI and reporting
 
-- [ ] `main.rs`: clap argument parsing and exit code mapping.
-- [ ] `report.rs`: text and JSON formats.
-- [ ] End-to-end tests for each exit code and each output format.
-- [ ] Test that no input value appears in any output.
+- [x] `main.rs`: clap argument parsing and exit code mapping.
+- [x] `report.rs`: text and JSON formats.
+- [x] End-to-end tests for each exit code and each output format.
+- [x] Test that no input value appears in any output.
 
 ### Phase 4: Hardening
 
-- [ ] Add a `cargo-fuzz` target for parse and validate. Run it for the agreed duration with no crashes.
-- [ ] Grep `src/` for `unwrap`, `expect`, and `panic` and confirm none remain in non-test code.
-- [ ] Measure validation time on a 10 MiB input and record the result in MEMORY.
+- [x] Add a `cargo-fuzz` target for parse and validate. Run it for the agreed duration with no crashes.
+- [x] Grep `src/` for `unwrap`, `expect`, and `panic` and confirm none remain in non-test code.
+- [x] Measure validation time on a 10 MiB input and record the result in MEMORY.
 
 ### Phase 5: Release
 
-- [ ] README: install, usage, exit codes, CI example, and a real failing CI log.
-- [ ] CHANGELOG entry for 0.1.0.
+- [x] README: install, usage, exit codes, CI example, and a real failing CI log.
+- [x] CHANGELOG entry for 0.1.0.
 - [ ] Tag `v0.1.0` and publish a GitHub Release with binaries for Linux, macOS, and Windows.
 - [ ] Run `cargo publish`.
 - [ ] Post once in Rust and LLM developer communities.
@@ -307,6 +307,10 @@ Persistent project facts and decisions. When a decision changes, add a new entry
 - **D-003** (2026-12-16): Remote `$ref` is rejected with exit 2. No network access by design.
 - **D-004** (2026-12-16): Violations sorted by pointer for deterministic output.
 - **D-005** (2026-12-16): Error output never echoes input values, only types.
+- **D-006** (2026-12-16): Stay on Rust 1.85 MSRV. No let-chains (stable only from 1.88); use `is_ok_and` and plain `if`. Verified with `cargo +1.85.0 check --all-targets`.
+- **D-007** (2026-12-16): D-003 covers `$ref`, `$dynamicRef`, and `$recursiveRef`. Each non-local target is rejected with exit 2.
+- **D-008** (2026-12-16): Text output labels root-level violations `(root)`. JSON keeps the RFC 6901 empty pointer `""`.
+- **D-009** (2026-12-16): Syntax error line and column are clamped to 1-based. Empty input reports `line 1, column 1`.
 
 ### Open questions
 
@@ -324,3 +328,6 @@ Persistent project facts and decisions. When a decision changes, add a new entry
 ### Session log
 
 - 2026-12-16: Spec created. No code written yet.
+- 2026-12-16: Review fixes applied (D-006 to D-009, remote-ref coverage, README and CHANGELOG corrected). fmt, clippy (`-D warnings`), and 44 tests pass; MSRV 1.85.0 check passes. Still open: fuzz run (Phase 4), `git status` and commit (Phase 5).
+- 2026-12-16: Implemented Phases 0–4 + README/CHANGELOG. 10 MiB (10,484,726 bytes) valid JSON array validated in 126.6 ms (`--release`).
+- 2026-12-16: Ran `cargo +nightly fuzz run fuzz_check -- -max_total_time=600` (5,439,190 runs in 601s, cov 2334, 0 crashes).
