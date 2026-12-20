@@ -7,8 +7,7 @@ Validate LLM output against a JSON Schema. Passes valid input, fails invalid inp
 Requires Rust 1.85 or newer.
 
 ```bash
-# From a checkout of this repository
-cargo install --path .
+cargo install llmcheck
 ```
 
 ## Usage
