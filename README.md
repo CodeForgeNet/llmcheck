@@ -6,7 +6,14 @@
 
 Validate LLM output against a JSON Schema. Passes valid input, fails invalid input with the location of each problem, and never modifies or repairs input.
 
-Built for CI and automated pipelines: deterministic output sorted by JSON Pointer, never echoes input values in error messages, rejects non-local `$ref` targets, and ships as a single Rust binary.
+Built for teams running LLMs in CI, agent pipelines, and backend services that need a strict, predictable gate before consuming model output:
+
+- **Deterministic:** Violations sorted by JSON Pointer (`text` or `json` output, standard `0`/`1`/`2` exit codes).
+- **Safe for sensitive logs:** Error messages never echo input values (safe when validating payloads with PII or secrets).
+- **No network access:** Rejects non-local `$ref`, `$dynamicRef`, and `$recursiveRef` targets.
+- **Bounded & memory-safe:** 10 MiB default input cap (`--max-bytes`), `#![forbid(unsafe_code)]`, single Rust binary.
+
+**Not included:** no JSON auto-repair, no markdown fence stripping, no LLM API calls.
 
 ## Install
 
@@ -57,9 +64,19 @@ $ echo $?
 1
 ```
 
+With `--format json`:
+
+```json
+{"valid":false,"errors":[{"pointer":"/items/0/price","message":"expected number, found string"},{"pointer":"/status","message":"value is not one of the allowed options"}]}
+```
+
 ## Library API
 
 ```rust
 let report = llmcheck::check(r#"{"price": 10}"#, r#"{"type": "object", "required": ["price"]}"#)?;
 assert!(report.valid);
 ```
+
+## License
+
+MIT — see [LICENSE](LICENSE).
