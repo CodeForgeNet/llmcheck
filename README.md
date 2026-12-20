@@ -1,6 +1,12 @@
 # llmcheck
 
+[![crates.io](https://img.shields.io/crates/v/llmcheck.svg)](https://crates.io/crates/llmcheck)
+[![CI](https://github.com/CodeForgeNet/llmcheck/actions/workflows/ci.yml/badge.svg)](https://github.com/CodeForgeNet/llmcheck/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Validate LLM output against a JSON Schema. Passes valid input, fails invalid input with the location of each problem, and never modifies or repairs input.
+
+Built for CI and automated pipelines: deterministic output sorted by JSON Pointer, never echoes input values in error messages, rejects non-local `$ref` targets, and ships as a single Rust binary.
 
 ## Install
 

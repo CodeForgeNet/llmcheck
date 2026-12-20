@@ -154,4 +154,44 @@ mod tests {
         assert_eq!(errs[0].pointer, "/a");
         assert_eq!(errs[1].pointer, "/b");
     }
+
+    #[test]
+    fn fallback_masked_does_not_echo_input_values() {
+        let cases = [
+            (
+                r#"{"type": "string", "minLength": 50}"#,
+                serde_json::json!("SECRET_SHORT"),
+            ),
+            (
+                r#"{"type": "integer", "minimum": 100}"#,
+                serde_json::json!(42),
+            ),
+            (
+                r#"{"type": "integer", "multipleOf": 10}"#,
+                serde_json::json!(73),
+            ),
+            (
+                r#"{"not": {"type": "string"}}"#,
+                serde_json::json!("SECRET_NOT"),
+            ),
+            (
+                r#"{"oneOf": [{"const": "a"}, {"const": "b"}]}"#,
+                serde_json::json!("SECRET_ONEOF"),
+            ),
+        ];
+        for (schema, instance) in cases {
+            let v = compile_schema(schema).unwrap();
+            let errs = validate_value(&v, &instance);
+            assert!(!errs.is_empty(), "expected violation for {schema}");
+            let secret = instance.to_string();
+            let secret = secret.trim_matches('"');
+            for err in errs {
+                assert!(
+                    !err.message.contains(secret),
+                    "leaked input value {secret:?} in message {:?} for schema {schema}",
+                    err.message
+                );
+            }
+        }
+    }
 }
